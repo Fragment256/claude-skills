@@ -1,0 +1,39 @@
+{
+  "$schema": "https://anthropic.com/claude-code/marketplace.schema.json",
+  "name": "claude-skills",
+  "id": "claude-skills",
+  "owner": {
+    "name": "Fragment256",
+    "email": "hello@fragment256.com"
+  },
+  "metadata": {
+    "description": "Fragment256's curated collection of public Claude skills.",
+    "version": "0.1.0"
+  },
+  "plugins": [
+    {
+      "name": "claude-skill-architect",
+      "source": "./claude-skill-architect",
+      "description": "Interview-driven skill spec elicitation. Walks the user through 5 core questions plus adaptive probes (mostly multiple choice), then produces a deterministic spec that the build agent uses to ship a sharp SKILL.md — including research, reference layer, tools, validation, setup, and usability scope.",
+      "version": "0.3.0",
+      "author": {
+        "name": "Fragment256",
+        "email": "hello@fragment256.com"
+      },
+      "homepage": "https://github.com/Fragment256/claude-skills",
+      "repository": "https://github.com/Fragment256/claude-skills",
+      "license": "MIT",
+      "keywords": [
+        "skill",
+        "spec",
+        "architect",
+        "claude",
+        "interview",
+        "elicitation",
+        "skill-creator"
+      ],
+      "category": "workflow",
+      "strict": false
+    }
+  ]
+}

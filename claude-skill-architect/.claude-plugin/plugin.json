@@ -1,0 +1,24 @@
+{
+  "name": "claude-skill-architect",
+  "description": "Interview-driven skill spec elicitation. Walks the user through 5 core questions plus adaptive probes (mostly multiple choice), then produces a deterministic spec that the build agent uses to ship a sharp SKILL.md — including research, reference layer, tools, validation, setup, and usability scope. Use BEFORE writing any SKILL.md. Trigger phrases: 'architect a skill', 'spec out a skill', 'interview me to build a skill', 'start a new skill', '/claude-skill-architect'.",
+  "version": "0.3.0",
+  "author": {
+    "name": "Fragment256",
+    "email": "hello@fragment256.com"
+  },
+  "homepage": "https://github.com/Fragment256/claude-skills",
+  "repository": "https://github.com/Fragment256/claude-skills",
+  "license": "MIT",
+  "keywords": [
+    "skill",
+    "spec",
+    "architect",
+    "claude",
+    "interview",
+    "elicitation",
+    "skill-creator"
+  ],
+  "skills": [
+    "./.claude/skills/claude-skill-architect"
+  ]
+}
