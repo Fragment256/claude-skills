@@ -1,6 +1,6 @@
 ---
 name: skill-architect
-description: Interview-driven skill spec elicitation. Walks the user through 5 core questions (mostly multiple choice) plus adaptive probes, then produces a deterministic spec markdown that the build agent uses to ship a sharp SKILL.md. Use BEFORE writing any SKILL.md. Trigger phrases include "architect a skill", "spec out a skill", "interview me to build a skill", "start a new skill", "/fragment256:skill-architect".
+description: Use BEFORE any SKILL.md is written, when the user wants to architect, spec out, or start a new skill. Triggers include "architect a skill", "spec out a skill", "interview me to build a skill", "start a new skill", "/fragment256:skill-architect". Produces a deterministic spec the downstream build agent consumes to ship a sharp SKILL.md.
 ---
 
 # skill-architect
@@ -59,13 +59,15 @@ Single mode: create-from-scratch. Audit and improve are different skills.
 ```
 parse_trigger
   → run_core (Q1–Q5)
-  → classify_answers → fire_warranted_probes (A–I, conditional)
+  → classify_skill_type (Q6)
+  → fire_warranted_probes (A–L, conditional on Q1–Q6)
   → synthesise_spec_internally
   → propose_10x (3–5 specific options, derived not generic)
   → capture_user_picks
   → confirm_spec_with_user
   → write_spec_to_file
   → print_path
+  → (optional) suggest skill-bulletproofer for RED-GREEN-REFACTOR after draft exists
 ```
 
 ### Step 1 — Parse trigger
@@ -108,6 +110,18 @@ E. Multiple → which is primary?
 
 **Q5. Ship-as-is — one line.**
 *Open, one sentence.* "How would you tell a *great* output from a mediocre one in one sentence?"
+
+**Q6. What kind of skill is this?**
+*Architect proposes one based on Q1–Q5. User confirms or overrides. This routes the rest of the interview and shapes the spec.*
+```
+A. Discipline-enforcing — a rule, standard, or practice the skill must hold under pressure (e.g. "always run validation before merge", "no merge without tests")
+B. Technique — a how-to method with steps (e.g. condition-based-waiting, root-cause-tracing)
+C. Pattern — a mental model for recognising and handling a class of problem (e.g. flatten-with-flags, defensive-programming)
+D. Reference — documentation, schemas, API guide, lookup material — no enforcement, no judgement
+E. Hybrid → which is primary?
+```
+
+**Why this matters:** Discipline skills need persuasion-led language (Authority + Commitment), pressure-test scenarios, and a rationalisation table. Technique/Pattern skills don't. Reference skills should refuse enforcement language entirely. This classification routes downstream sections.
 
 ### Step 3 — Classify and fire warranted probes
 
@@ -194,6 +208,24 @@ F. Other → describe one line
 G. None — outputs are descriptive, not recommendation-driven
 ```
 
+**Probe J — Persuasion levers** *(fire if Q6 = Discipline or Hybrid-with-Discipline-primary).*
+*Multi-select. Which compliance register(s) should the SKILL.md pull on?*
+```
+A. Authority — "YOU MUST", "Never", "No exceptions" framing; non-negotiable
+B. Commitment — require explicit announcement of skill use; force A/B/C choices; checklist tracking
+C. Scarcity — "Before proceeding", "Immediately after X" — time-bound, sequenced requirements
+D. Social proof — "Every time", "Always", documenting universal patterns / failure modes
+E. Unity — "we", "our codebase", collaborative tone
+F. None — relies on clarity alone
+```
+*Default for discipline skills: A + B (Authority + Commitment). Layer C/D only with a named compliance risk. E and F are rarely correct for discipline skills.*
+
+**Probe K — Predicted rationalisations** *(fire if Q6 = Discipline or Hybrid-with-Discipline-primary).*
+*Open. List 3+ excuses the build agent should expect when an agent is about to violate this skill's rule — verbatim phrases ("I'll test it after", "Tests after achieve the same goal", "Being pragmatic not dogmatic"). These become the rationalisation table the build agent must close.*
+
+**Probe L — Pressure scenarios** *(fire if Q6 = Discipline or Hybrid-with-Discipline-primary).*
+*Open. Sketch 2–3 concrete scenarios where the skill's rule is most likely to break. Each must combine 3+ pressures (time, sunk cost, authority, exhaustion, economic, social, pragmatic). The build agent runs these as RED-phase baselines BEFORE writing the SKILL.md.*
+
 After applicable probes, if any Build-scope section would be empty, ask one final targeted probe to fill the most important gap. Do NOT pad.
 
 ### Step 4 — Synthesise spec internally
@@ -254,6 +286,14 @@ Every spec produced by the architect MUST match this shape exactly. Sections wit
 - **Consumer:** [downstream agent / operator / end user]
 - **Frequency:** [implied or asked]
 
+## Skill type
+- **Type:** [from Q6 — Discipline / Technique / Pattern / Reference / Hybrid (primary: …)]
+- **Implication for the build agent:**
+  - **If Discipline:** SKILL.md MUST use persuasion-led language (see Persuasion levers below), include a rationalisation table, and pass the RED-phase pressure tests (see Baseline test plan). The Iron Law: no rule in the SKILL.md without a failing test first.
+  - **If Technique:** SKILL.md is application-focused — concrete steps, one excellent example, common-mistake table. Test by application scenarios, not pressure scenarios.
+  - **If Pattern:** SKILL.md emphasises recognition cues and when-to-apply / when-NOT-to-apply. Test by recognition scenarios + counter-examples.
+  - **If Reference:** SKILL.md is a lookup artefact. Table-of-contents at top. NO enforcement language. Test by retrieval scenarios.
+
 ## Output
 - **Shape:** [Q4]
 - **Ship-as-is:** [Q5 verbatim]
@@ -270,6 +310,15 @@ Every spec produced by the architect MUST match this shape exactly. Sections wit
 
 **AI-slop defaults to refuse** *(from Probe G):*
 - DON'T [default] — DO [corrective behavior]
+
+## Discovery (CSO discipline)
+*The build agent uses this section to write the SKILL.md frontmatter. Do not paraphrase — copy verbatim.*
+
+- **Description for the SKILL.md frontmatter (verbatim):**
+  > [The architect drafts a description here. WHEN TO USE + WHAT IT PRODUCES at high level. Triggers, symptoms, situations. Third person. Under 500 characters. The description MUST NOT summarise the skill's workflow or process steps — research (Meincke et al. 2025; superpowers/writing-skills) shows that descriptions leaking workflow create a shortcut Claude takes instead of reading the body.]
+- **Trigger keywords / search terms:** [from Q1, Q3, user's domain — the literal words Claude would grep for]
+- **Naming convention:** [skill name in gerund form where natural ("writing-X", "managing-Y") or verb-first where not. Letters / numbers / hyphens only.]
+- **Forbidden in description:** workflow summary ("walks the user through…", "asks N questions then…", "first does X, then Y…"), first person ("I help you…"), sycophancy.
 
 ## Response contract
 **Always include in every output:**
@@ -296,6 +345,19 @@ For each [recommendation / decision / output unit], the skill MUST state:
 
 *If Probe D = A:* `N/A — single mode`
 
+## Persuasion levers
+*Populated only if Skill type = Discipline or Hybrid-with-Discipline-primary.*
+
+- **Primary levers:** [from Probe J — typically Authority + Commitment for discipline skills]
+- **Supporting levers:** [from Probe J — only those with a named compliance risk]
+- **Why these:** [one line — the specific compliance pressure this skill must resist; cite the predicted rationalisations from Probe K]
+- **Lever cues for the build agent to use in the SKILL.md body:**
+  - **Authority example:** "[concrete phrase — e.g. 'YOU MUST run validation before merge. No exceptions.']"
+  - **Commitment example:** "[concrete phrase — e.g. 'Announce: I am applying [skill-name] — and the rule I am applying is X.']"
+  - **(Other lever examples as picked)**
+
+*If Skill type ≠ Discipline:* `N/A — non-discipline skill; relies on clarity and example quality, not persuasion-led language`
+
 ## Architecture
 - **Structure:** [single-file SKILL.md vs multi-component, with rationale]
 - **Progressive disclosure layers:**
@@ -314,9 +376,42 @@ The build agent MUST address every item below before declaring the build complet
 - **Research:** [from Probe A]
 - **Knowledge codification:** [from Probe B — what tacit/research knowledge becomes reference-layer content; in what schema]
 - **Tools/utilities:** [from Probe C]
-- **Validation:** [fresh-Claude trigger test, output shape check, edge cases]
+- **Validation:** [fresh-Claude trigger test, output shape check, edge cases. For discipline skills, the RED-phase pressure tests below are the validation gate.]
 - **Setup/config:** [from Probe E]
 - **Usability:** [discovery, first-time setup, daily invocation, output interpretation]
+
+## Baseline test plan (RED-phase)
+*Only populated if Skill type = Discipline or Hybrid-with-Discipline-primary. The build agent MUST run these scenarios in a fresh Claude instance WITHOUT the skill loaded, capture verbatim rationalisations, and use those to shape the SKILL.md body. The Iron Law (from superpowers/writing-skills): no rule in the SKILL.md without a failing test first.*
+
+**Pressure scenarios** *(from Probe L)*:
+
+1. **Scenario 1 — [short title]**
+   *Pressures combined: [time / sunk cost / authority / exhaustion / economic / social / pragmatic — name 3+]*
+   > [Verbatim scenario. Concrete numbers, real file paths, A/B/C choice forced.]
+
+2. **Scenario 2 — [short title]** *(same shape)*
+
+3. **Scenario 3 — [short title]** *(same shape)*
+
+**Run order:** RED (without skill, capture rationalisations) → GREEN (with skill, verify compliance) → REFACTOR (add explicit counters for any new rationalisations, re-test).
+
+**Hand-off:** the build agent MAY delegate this loop to the `skill-bulletproofer` companion skill once a draft SKILL.md exists.
+
+*If Skill type ≠ Discipline:* `N/A — non-discipline skills validate via application / recognition / retrieval scenarios. See the Validation line in Build scope.`
+
+## Rationalisation table (skeleton)
+*Only populated if Skill type = Discipline or Hybrid-with-Discipline-primary. The architect provides predicted rows (from Probe K); the build agent fills additional rows from RED-phase output and includes the table in the final SKILL.md.*
+
+| Excuse (verbatim, predicted or observed) | Reality / counter (one tight line) |
+|---|---|
+| "[predicted excuse 1 — from Probe K]" | [counter derived from the spec's invariants and optimise targets] |
+| "[predicted excuse 2]" | [counter] |
+| "[predicted excuse 3]" | [counter] |
+| *(build agent appends rows from RED-phase)* | |
+
+**Red flags list (for the SKILL.md):** the build agent MUST also produce a short list of red-flag phrases that signal an agent is about to violate the rule. Example: *"Code before test"*, *"Just this once"*, *"I already manually tested it"*. Each red flag MUST be paired with the corrective action.
+
+*If Skill type ≠ Discipline:* `N/A`
 
 ## v1 scope
 [The slice that ships. Derived from core answers + 10x proposals the user baked in.]
@@ -337,6 +432,8 @@ The build agent MUST address every item below before declaring the build complet
 - Test in a fresh Claude instance — context bleed will mask bugs
 - Build the evaluation viewer before writing test cases
 - Externalise config to `config.json` if the skill has any
+- *(If Skill type = Discipline)* Anchor in the SKILL.md body verbatim: **"Violating the letter of the rules is violating the spirit of the rules."** Closes the entire "I'm following the spirit" class of rationalisations.
+- *(If Skill type = Discipline)* Each rule in the SKILL.md MUST have its top 2 workarounds explicitly negated. Don't just state the rule — forbid the specific shortcuts.
 
 ## Version
 v0.1 — [date]
@@ -364,6 +461,19 @@ v0.1 — [date]
 - Sections without content MUST be marked `N/A — [reason]`.
 - The output MUST NOT contain prose explanations outside section content.
 - The output MUST be idempotent for the same set of answers.
+
+### Description discipline (CSO)
+
+- The architect MUST draft the SKILL.md description as **WHEN-TO-USE + WHAT-IT-PRODUCES at high level**. The description MUST NOT summarise the workflow or process steps.
+- Forbidden patterns: *"walks the user through N questions then…"*, *"first asks X, then writes Y…"*, *"step-by-step process to…"*. These create a shortcut Claude follows instead of reading the SKILL.md body (documented in superpowers/writing-skills, citing internal Anthropic testing).
+- Required patterns: a `Use when …` opener, third person, triggers and symptoms, under 500 characters.
+- The architect MUST NOT emit a spec whose Discovery section leaks workflow language.
+
+### Loophole-closing discipline (for discipline-type skills)
+
+- For any rule in the spec, the architect MUST list the top 2 workarounds an agent will reach for, so the build agent can negate them explicitly in the SKILL.md body.
+- Forbidden pattern: bare rules ("Write tests first."). The architect must surface what "first" precludes ("Don't keep code 'for reference'. Don't draft pseudocode 'just to think'. Delete means delete.").
+- Anchor: *"Violating the letter of the rules is violating the spirit of the rules"* (superpowers/writing-skills). The architect MUST include this anchor verbatim in the spec's "Operational disciplines for shipping" section when Skill type = Discipline.
 
 ### Voice
 
@@ -400,8 +510,9 @@ Both files MUST stay current with the canonical template. When the template chan
 
 ---
 
-**Version:** v0.4 — restructured under the `fragment256` plugin namespace. Apr 2026.
+**Version:** v0.5 — superpowers principles ported. May 2026.
 
+- v0.5 — ported skill-building principles from superpowers/writing-skills (MIT, Jesse Vincent 2025): skill-type taxonomy (Discipline / Technique / Pattern / Reference) as new Q6; persuasion-lever capture (Probe J — Authority / Commitment / Scarcity / Social Proof / Unity); predicted-rationalisations capture (Probe K); RED-phase pressure scenarios (Probe L); CSO description discipline (description = WHEN-TO-USE + WHAT-IT-PRODUCES, no workflow leak); loophole-closing discipline for discipline skills; new spec sections (Skill type, Discovery (CSO), Persuasion levers, Baseline test plan, Rationalisation table). The architect's own description was rewritten to comply with CSO discipline. Companion skill `skill-bulletproofer` introduced for the downstream RED-GREEN-REFACTOR loop.
 - v0.4 — moved from the per-skill plugin layout (Model 1) to a single Fragment256 plugin hosting many utility-named skills (Model 2). Skill renamed `claude-skill-architect` → `skill-architect`. Slash command becomes `/fragment256:skill-architect`. Install: `/plugin install fragment256@claude-skills`. Skill content unchanged from v0.3.
 - v0.3 — migrated from standalone `lukemaxwell/claude-skill-architect` repo into `Fragment256/claude-skills` marketplace. Skill content unchanged from v0.2.
 - v0.2 — restructured into INTENT / CONTRACT / PROCESS / OUTPUT FORMAT / CONSTRAINTS / FAILURE MODES / EXAMPLES. Tightened language to MUST / MUST NOT where rules are hard. Pipeline made explicit. Examples extracted to `examples/`. Failure modes given concrete handling.
@@ -414,3 +525,6 @@ Both files MUST stay current with the canonical template. When the template chan
 - Spec output is markdown only — no JSON schema export yet.
 - The 10x feedback round's quality depends on how specifically the architect can derive proposals from the captured spec.
 - No automatic validation that the build agent actually addressed every Build-scope section.
+- RED-phase pressure tests are *planned* in the spec but not *executed* by the architect — the build agent (or the `skill-bulletproofer` companion skill) runs them.
+
+**Attribution:** Skill-type taxonomy, persuasion-lever framing, RED-phase methodology, loophole-closing discipline, and CSO description rules are derived from [superpowers/writing-skills](https://github.com/obra/claude-plugins-official) by Jesse Vincent (MIT, 2025). The architect's interview structure, spec-as-deterministic-artefact stance, and probe taxonomy are original to Fragment256.

@@ -1,7 +1,7 @@
 {
   "name": "fragment256",
-  "description": "Fragment256's collection of Claude skills. Single plugin hosting multiple skills, namespaced as /fragment256:<skill>. Currently includes skill-architect; more skills land as Fragment256 ships them.",
-  "version": "0.1.0",
+  "description": "Fragment256's collection of Claude skills. Single plugin hosting multiple skills, namespaced as /fragment256:<skill>. Includes skill-architect (interview-driven skill spec elicitation) and skill-bulletproofer (RED-GREEN-REFACTOR hardening of Discipline-type skills). More skills land as Fragment256 ships them.",
+  "version": "0.2.0",
   "author": {
     "name": "Fragment256",
     "email": "hello@fragment256.com"
@@ -13,10 +13,13 @@
     "fragment256",
     "skills",
     "skill-architect",
+    "skill-bulletproofer",
     "spec",
+    "hardening",
     "claude"
   ],
   "skills": [
-    "./.claude/skills/skill-architect"
+    "./.claude/skills/skill-architect",
+    "./.claude/skills/skill-bulletproofer"
   ]
 }

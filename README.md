@@ -8,9 +8,16 @@ A Claude Code marketplace. One plugin (`fragment256`) hosting multiple skills, a
 
 | Skill | What it does | Trigger |
 |---|---|---|
-| [`skill-architect`](./.claude/skills/skill-architect/) | Interview-driven skill spec elicitation. Produces a deterministic spec the build agent uses to ship a sharp SKILL.md — research, reference layer, tools, validation, setup, and usability all scoped. | `architect a skill`, `spec out a skill`, `/fragment256:skill-architect` |
+| [`skill-architect`](./.claude/skills/skill-architect/) | Interview-driven skill spec elicitation. Produces a deterministic spec the build agent uses to ship a sharp SKILL.md — skill type, role, voice, response contract, persuasion levers, RED-phase test plan, build scope, all scoped. | `architect a skill`, `spec out a skill`, `/fragment256:skill-architect` |
+| [`skill-bulletproofer`](./.claude/skills/skill-bulletproofer/) | RED-GREEN-REFACTOR hardening for Discipline-type skills. Takes a draft SKILL.md + architect spec, runs the spec's pressure scenarios via subagent, captures verbatim rationalisations, and emits a hardening report the author applies before shipping. | `bulletproof this skill`, `pressure-test the skill`, `/fragment256:skill-bulletproofer` |
+
+The two skills compose: `skill-architect` → draft SKILL.md → `skill-bulletproofer` → harden → ship.
 
 More skills land here as Fragment256 ships them.
+
+### Attribution
+
+Methodology in `skill-architect` (skill-type taxonomy, persuasion levers, CSO description discipline, loophole-closing) and the entire `skill-bulletproofer` RED-GREEN-REFACTOR loop are derived from [superpowers/writing-skills](https://github.com/obra/claude-plugins-official) by Jesse Vincent (MIT, 2025). Fragment256 adds the interview-driven spec architecture, the harden-after-draft positioning, and the persuasion-research-cited framing.
 
 ## Install
 
@@ -32,9 +39,11 @@ claude-skills/
 │   └── plugin.json         ← plugin metadata; lists the skills inside
 ├── .claude/
 │   └── skills/
-│       └── skill-architect/
-│           ├── SKILL.md
-│           └── examples/
+│       ├── skill-architect/
+│       │   ├── SKILL.md
+│       │   └── examples/
+│       └── skill-bulletproofer/
+│           └── SKILL.md
 ├── README.md
 ├── LICENSE
 └── .gitignore
